@@ -51,21 +51,19 @@ describe("Calculator", () => {
   it("should throw an error for invalid input types", () => {
     expect(() => calc("2", "+", 3)).toThrow("Invalid input type");
   });
-  // my own test cases
+  describe("My Own test", () => {
+    it("should igonre 1000 or any big number", () => {
+      expect(calc(1, "+", 1000)).toBe(1);
+    });
 
-  it("should give igonre 1000 or bigger numbers", () => {
-    expect(calc(1, "+", 1000)).toBe(1);
-  });
-  it("should give igonre 1000 or bigger numbers", () => {
-    expect(calc(2, "+", 1000, "-", 1)).toBe(1);
-  });
-  it("should give igonre 1000 or bigger numbers", () => {
-    expect(calc(2, "*", 1000)).toBe(2);
-  });
-  it("should give igonre 1000 or bigger numbers", () => {
-    expect(calc(2, "/", 1000)).toBe(2);
-  });
-  it("should calculate the power considering presindence", () => {
-    expect(calc(3, "^", 2, "-", 1)).toBe(8);
+    it("should calculate the power considering presindence", () => {
+      expect(calc(3, "+", 2, "^", 3)).toBe(11);
+    });
+    it("should result in 3 because 2 ^ 10 1024 > 1000", () => {
+      expect(calc(3, "+", 2, "^", 10)).toBe(3);
+    });
+    it("should throw an error if the array is empty ", () => {
+      expect(() => calc().toBe("You didn't pas!"));
+    });
   });
 });

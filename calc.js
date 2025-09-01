@@ -1,79 +1,98 @@
-function filterArrayPower(arr) {
-  let filterdArray = new Array();
-  filterdArray[0] = arr[0];
-  for (let i = 1; i < arr.length; i++) {
-    switch (arr[i]) {
-      case "^":
-        filterdArray[filterdArray.length - 1] = Math.pow(
-          filterdArray[filterdArray.length - 1],
-          arr[++i]
-        );
-
-        break;
-      default:
-        filterdArray.push(arr[i]);
-    }
+function validateNumber(value) {
+  if (typeof value !== "number" || Number.isNaN(value)) {
+    throw new Error("Invalid input type");
   }
-  return filterdArray;
+  return value;
 }
-function filterArrayMutliDiv(arr) {
-  let newarr = filterArrayPower(arr);
-  let filterdArray = new Array();
-  filterdArray[0] = newarr[0];
 
-  for (let i = 1; i < newarr.length; i++) {
-    switch (newarr[i]) {
-      case "+":
-        filterdArray.push("+");
-        break;
-      case "-":
-        filterdArray.push("-");
-        break;
+function applyPower(arr) {
+  const result = [validateNumber(arr[0])];
+
+  for (let i = 1; i < arr.length; i++) {
+    if (arr[i] === "^") {
+      const exponent = validateNumber(arr[++i]);
+      result[result.length - 1] = Math.pow(result[result.length - 1], exponent);
+    } else {
+      result.push(arr[i]);
+    }
+  }
+
+  return result;
+}
+
+function applyMulDiv(arr) {
+  const result = [arr[0]];
+
+  for (let i = 1; i < arr.length; i++) {
+    const operator = arr[i];
+    const nextValue = arr[i + 1];
+
+    switch (operator) {
       case "*":
-        if (newarr[i + 1] < 1000)
-          filterdArray[filterdArray.length - 1] *= newarr[++i];
-        else i++;
+        if (nextValue < 1000) {
+          result[result.length - 1] *= validateNumber(arr[++i]);
+        } else {
+          i++;
+        }
         break;
+
       case "/":
-        if (newarr[i + 1] === 0) throw new Error("Division by zero");
-        else if (newarr[i + 1] < 1000)
-          filterdArray[filterdArray.length - 1] /= newarr[++i];
-        else i++;
+        if (nextValue === 0) throw new Error("Division by zero");
+        if (nextValue < 1000) {
+          result[result.length - 1] /= validateNumber(arr[++i]);
+        } else {
+          i++;
+        }
+        break;
+
+      case "+":
+      case "-":
+        result.push(operator);
         break;
 
       default:
-        filterdArray.push(newarr[i]);
-        break;
+        result.push(operator);
     }
   }
-  return filterdArray;
+
+  return result;
 }
 
 function calc(...args) {
-  let filterdArray = filterArrayMutliDiv(args);
-  let result;
-  if (typeof filterdArray[0] !== "number")
-    throw new Error("Invalid input type");
-  else if (filterdArray[0] < 1000) result = filterdArray[0];
-  else result = 0;
-  for (let i = 1; i < filterdArray.length; i++) {
-    switch (filterdArray[i]) {
-      case "+":
-        {
-          if (filterdArray[i + 1] < 1000) result += filterdArray[++i];
-          else ++i;
-        }
-        break;
-      case "-":
-        {
-          if (filterdArray[i + 1] < 1000) result -= filterdArray[++i];
-          else i++;
-        }
-        break;
-      default:
+  if (args.length === 0) throw new Error("You didn't pass anything!");
+
+  const afterPower = applyPower(args);
+  const afterMulDiv = applyMulDiv(afterPower);
+
+  let result = 0;
+
+  if (typeof afterMulDiv[0] === "number" && afterMulDiv[0] < 1000) {
+    result = afterMulDiv[0];
+  }
+
+  for (let i = 1; i < afterMulDiv.length; i++) {
+    const operator = afterMulDiv[i];
+    const nextValue = afterMulDiv[i + 1];
+
+    if (typeof nextValue !== "number") {
+      throw new Error("Invalid input type");
+    }
+
+    if (nextValue < 1000) {
+      if (operator === "+") {
+        result += nextValue;
+      } else if (operator === "-") {
+        result -= nextValue;
+      } else {
         throw new Error("Invalid operator");
+      }
+      i++;
+    } else {
+      i++;
     }
   }
+
   return result;
 }
+
 module.exports = calc;
