@@ -1,0 +1,14 @@
+{
+  "name": "jest",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "test": "jest --watch-all"
+  },
+  "author": "Hasan",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "jest": "^30.1.1"
+  }
+}
